@@ -1,0 +1,581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vue 3 + TypeScript + Routing on Linux</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', 'Oxygen', 'Ubuntu', sans-serif;
+            background: linear-gradient(135deg, #1a1a1a 0%, #2d2d2d 100%);
+            color: #e8e8e8;
+            line-height: 1.6;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: rgba(40, 37, 33, 0.8);
+            border-radius: 16px;
+            padding: 40px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.4);
+            backdrop-filter: blur(10px);
+        }
+
+        h1 {
+            color: #d97757;
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            font-weight: 600;
+        }
+
+        .subtitle {
+            color: #a0a0a0;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+
+        .intro {
+            background: rgba(217, 119, 87, 0.1);
+            border-left: 4px solid #d97757;
+            padding: 20px;
+            margin-bottom: 30px;
+            border-radius: 8px;
+        }
+
+        .intro h3 {
+            color: #d97757;
+            margin-bottom: 10px;
+        }
+
+        .intro ul {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+
+        .linux-badge {
+            display: inline-block;
+            background: linear-gradient(135deg, #d97757 0%, #c86647 100%);
+            color: white;
+            padding: 6px 16px;
+            border-radius: 20px;
+            font-size: 0.85em;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .step {
+            background: rgba(60, 57, 53, 0.6);
+            border-radius: 12px;
+            padding: 25px;
+            margin-bottom: 25px;
+            border: 1px solid rgba(217, 119, 87, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .step:hover {
+            border-color: rgba(217, 119, 87, 0.5);
+            box-shadow: 0 4px 16px rgba(217, 119, 87, 0.15);
+        }
+
+        .step-number {
+            background: linear-gradient(135deg, #d97757 0%, #c86647 100%);
+            color: white;
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            margin-right: 15px;
+            font-size: 1.2em;
+        }
+
+        .step-header {
+            display: flex;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .step-title {
+            color: #d97757;
+            font-size: 1.4em;
+            font-weight: 600;
+        }
+
+        .step-content {
+            margin-left: 55px;
+        }
+
+        .step-content ol {
+            margin-left: 20px;
+            margin-top: 10px;
+        }
+
+        .step-content li {
+            margin-bottom: 8px;
+        }
+
+        code {
+            background: rgba(20, 20, 20, 0.8);
+            padding: 2px 8px;
+            border-radius: 4px;
+            color: #7dd3fc;
+            font-family: 'Courier New', monospace;
+            font-size: 0.9em;
+        }
+
+        pre {
+            background: rgba(20, 20, 20, 0.9);
+            padding: 20px;
+            border-radius: 8px;
+            overflow-x: auto;
+            margin: 15px 0;
+            border: 1px solid rgba(125, 211, 252, 0.2);
+        }
+
+        pre code {
+            background: none;
+            padding: 0;
+            color: #7dd3fc;
+            display: block;
+        }
+
+        .file-structure {
+            background: rgba(20, 20, 20, 0.9);
+            padding: 20px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            color: #a0a0a0;
+            margin: 15px 0;
+            border: 1px solid rgba(217, 119, 87, 0.2);
+            line-height: 1.8;
+        }
+
+        .file-structure-vertical {
+            background: rgba(20, 20, 20, 0.9);
+            padding: 25px;
+            border-radius: 8px;
+            font-family: 'Courier New', monospace;
+            color: #a0a0a0;
+            margin: 15px 0;
+            border: 1px solid rgba(217, 119, 87, 0.2);
+        }
+
+        .folder-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 0;
+            padding-left: 0;
+        }
+
+        .folder-item.indent-1 { padding-left: 25px; }
+        .folder-item.indent-2 { padding-left: 50px; }
+        .folder-item.indent-3 { padding-left: 75px; }
+
+        .folder-icon {
+            color: #d97757;
+            margin-right: 8px;
+            font-weight: bold;
+        }
+
+        .file-icon {
+            color: #7dd3fc;
+            margin-right: 8px;
+        }
+
+        .diagram {
+            background: rgba(217, 119, 87, 0.05);
+            padding: 20px;
+            border-radius: 8px;
+            text-align: center;
+            margin: 20px 0;
+            border: 2px dashed rgba(217, 119, 87, 0.3);
+        }
+
+        .diagram-content {
+            font-family: 'Courier New', monospace;
+            color: #d97757;
+            font-size: 1.1em;
+            line-height: 2;
+        }
+
+        .warning {
+            background: rgba(234, 179, 8, 0.1);
+            border-left: 4px solid #eab308;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .warning h4 {
+            color: #eab308;
+            margin-bottom: 10px;
+        }
+
+        .warning ul {
+            margin-left: 20px;
+            color: #fef3c7;
+        }
+
+        .success {
+            background: rgba(34, 197, 94, 0.1);
+            border-left: 4px solid #22c55e;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+
+        .success-text {
+            color: #86efac;
+        }
+
+        .highlight {
+            color: #7dd3fc;
+            font-weight: 500;
+        }
+
+        .option {
+            background: rgba(217, 119, 87, 0.1);
+            padding: 10px 15px;
+            border-radius: 6px;
+            margin: 5px 0;
+            border-left: 3px solid #d97757;
+        }
+
+        .terminal-note {
+            background: rgba(125, 211, 252, 0.1);
+            border-left: 4px solid #7dd3fc;
+            padding: 12px 15px;
+            border-radius: 8px;
+            margin: 15px 0;
+            font-size: 0.95em;
+        }
+
+        .terminal-note strong {
+            color: #7dd3fc;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="linux-badge">🐧 LINUX EDITION</div>
+        <h1>Vue 3 + TypeScript + Routing</h1>
+        <p class="subtitle">Step-by-Step Guide for Linux OS (Frontend Only)</p>
+
+        <div class="intro">
+            <h3>About This Guide</h3>
+            <p>This guide is written specifically for <strong>Linux OS</strong> and uses Terminal commands. The project name will be <code>frontend</code> (not vue-ts-routing).</p>
+            <ul>
+                <li>Uses <code>pages</code> folder instead of <code>views</code></li>
+                <li>Router file: <code>router/index.js</code></li>
+                <li>Reusable Navbar component</li>
+                <li>Frontend only - no backend required 🚀</li>
+            </ul>
+        </div>
+
+        <div class="step">
+            <div class="step-header">
+                <span class="step-number">1</span>
+                <h2 class="step-title">Install Node.js and npm (Linux)</h2>
+            </div>
+            <div class="step-content">
+                <p><strong>Ubuntu / Debian</strong></p>
+                <pre><code>sudo apt update
+sudo apt install nodejs npm -y</code></pre>
+                
+                <div class="terminal-note">
+                    <strong>Verify installation:</strong>
+                </div>
+                <pre><code>node -v
+npm -v</code></pre>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-header">
+                <span class="step-number">2</span>
+                <h2 class="step-title">Create the Frontend Project Folder</h2>
+            </div>
+            <div class="step-content">
+                <pre><code>mkdir frontend
+cd frontend</code></pre>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-header">
+                <span class="step-number">3</span>
+                <h2 class="step-title">Create Vue + TypeScript Project</h2>
+            </div>
+            <div class="step-content">
+                <p>Inside the <code>frontend</code> folder:</p>
+                <pre><code>npm create vite@latest .</code></pre>
+                <p>Choose:</p>
+                <div class="option">Framework: <strong>Vue</strong></div>
+                <div class="option">Variant: <strong>TypeScript</strong></div>
+                <p style="margin-top: 15px;">Then install dependencies:</p>
+                <pre><code>npm install</code></pre>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-header">
+                <span class="step-number">4</span>
+                <h2 class="step-title">Install Vue Router</h2>
+            </div>
+            <div class="step-content">
+                <pre><code>npm install vue-router</code></pre>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-header">
+                <span class="step-number">5</span>
+                <h2 class="step-title">Project Structure</h2>
+            </div>
+            <div class="step-content">
+                <p>Inside <code>src</code>:</p>
+                <div class="file-structure">src
+ ┣ components
+ ┃ ┗ Navbar.vue
+ ┣ pages
+ ┃ ┣ Home.vue
+ ┃ ┗ About.vue
+ ┣ router
+ ┃ ┗ index.js
+ ┣ App.vue
+ ┗ main.ts</div>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-header">
+                <span class="step-number">6</span>
+                <h2 class="step-title">Configure Vue Router</h2>
+            </div>
+            <div class="step-content">
+                <p><strong>src/router/index.js</strong></p>
+                <pre><code>import { createRouter, createWebHistory } from 'vue-router'
+import Home from '../pages/Home.vue'
+import About from '../pages/About.vue'
+
+const routes = [
+  {
+    path: '/',
+    name: 'Home',
+    component: Home,
+  },
+  {
+    path: '/about',
+    name: 'About',
+    component: About,
+  },
+]
+
+const router = createRouter({
+  history: createWebHistory(),
+  routes,
+})
+
+export default router</code></pre>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-header">
+                <span class="step-number">7</span>
+                <h2 class="step-title">Create Pages</h2>
+            </div>
+            <div class="step-content">
+                <p><strong>src/pages/Home.vue</strong></p>
+                <pre><code>&lt;template&gt;
+  &lt;div&gt;
+    &lt;h1&gt;Home Page&lt;/h1&gt;
+    &lt;p&gt;Welcome to the Home page.&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/template&gt;
+
+&lt;script setup lang="ts"&gt;
+&lt;/script&gt;</code></pre>
+
+                <p style="margin-top: 20px;"><strong>src/pages/About.vue</strong></p>
+                <pre><code>&lt;template&gt;
+  &lt;div&gt;
+    &lt;h1&gt;About Page&lt;/h1&gt;
+    &lt;p&gt;This is the About page.&lt;/p&gt;
+  &lt;/div&gt;
+&lt;/template&gt;
+
+&lt;script setup lang="ts"&gt;
+&lt;/script&gt;</code></pre>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-header">
+                <span class="step-number">8</span>
+                <h2 class="step-title">Create Navbar Component</h2>
+            </div>
+            <div class="step-content">
+                <p><strong>src/components/Navbar.vue</strong></p>
+                <pre><code>&lt;template&gt;
+  &lt;nav&gt;
+    &lt;router-link to="/"&gt;Home&lt;/router-link&gt; |
+    &lt;router-link to="/about"&gt;About&lt;/router-link&gt;
+  &lt;/nav&gt;
+&lt;/template&gt;
+
+&lt;script setup lang="ts"&gt;
+&lt;/script&gt;</code></pre>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-header">
+                <span class="step-number">9</span>
+                <h2 class="step-title">Update main.ts</h2>
+            </div>
+            <div class="step-content">
+                <p><strong>src/main.ts</strong></p>
+                <pre><code>import { createApp } from 'vue'
+import App from './App.vue'
+import router from './router'
+
+createApp(App)
+  .use(router)
+  .mount('#app')</code></pre>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-header">
+                <span class="step-number">10</span>
+                <h2 class="step-title">Update App.vue</h2>
+            </div>
+            <div class="step-content">
+                <p><strong>src/App.vue</strong></p>
+                <pre><code>&lt;template&gt;
+  &lt;div&gt;
+    &lt;Navbar /&gt;
+    &lt;router-view /&gt;
+  &lt;/div&gt;
+&lt;/template&gt;
+
+&lt;script setup lang="ts"&gt;
+import Navbar from './components/Navbar.vue'
+&lt;/script&gt;</code></pre>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-header">
+                <span class="step-number">11</span>
+                <h2 class="step-title">Run the Frontend</h2>
+            </div>
+            <div class="step-content">
+                <pre><code>npm run dev</code></pre>
+                <p style="margin-top: 15px;">Open your browser and go to:</p>
+                <pre><code>http://localhost:5173</code></pre>
+                <div class="success">
+                    <p class="success-text">✓ Your Vue app is now running on Linux!</p>
+                </div>
+            </div>
+        </div>
+
+        <div class="step">
+            <div class="step-header">
+                <span class="step-number">📁</span>
+                <h2 class="step-title">Final Frontend Structure</h2>
+            </div>
+            <div class="step-content">
+                <div class="file-structure-vertical">
+                    <div class="folder-item">
+                        <span class="folder-icon">📂</span>
+                        <span>frontend</span>
+                    </div>
+                    <div class="folder-item indent-1">
+                        <span class="folder-icon">📂</span>
+                        <span>src</span>
+                    </div>
+                    <div class="folder-item indent-2">
+                        <span class="folder-icon">📂</span>
+                        <span>components</span>
+                    </div>
+                    <div class="folder-item indent-3">
+                        <span class="file-icon">📄</span>
+                        <span>Navbar.vue</span>
+                    </div>
+                    <div class="folder-item indent-2">
+                        <span class="folder-icon">📂</span>
+                        <span>pages</span>
+                    </div>
+                    <div class="folder-item indent-3">
+                        <span class="file-icon">📄</span>
+                        <span>Home.vue</span>
+                    </div>
+                    <div class="folder-item indent-3">
+                        <span class="file-icon">📄</span>
+                        <span>About.vue</span>
+                    </div>
+                    <div class="folder-item indent-2">
+                        <span class="folder-icon">📂</span>
+                        <span>router</span>
+                    </div>
+                    <div class="folder-item indent-3">
+                        <span class="file-icon">📄</span>
+                        <span>index.js</span>
+                    </div>
+                    <div class="folder-item indent-2">
+                        <span class="file-icon">📄</span>
+                        <span>App.vue</span>
+                    </div>
+                    <div class="folder-item indent-2">
+                        <span class="file-icon">📄</span>
+                        <span>main.ts</span>
+                    </div>
+                    <div class="folder-item indent-1">
+                        <span class="file-icon">📄</span>
+                        <span>package.json</span>
+                    </div>
+                    <div class="folder-item indent-1">
+                        <span class="file-icon">📄</span>
+                        <span>tsconfig.json</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="diagram">
+            <h3 style="color: #d97757; margin-bottom: 15px;">How Routing Works (Linux-Friendly Explanation)</h3>
+            <div class="diagram-content">
+                User clicks Navbar link<br>
+                ↓<br>
+                Vue Router updates URL<br>
+                ↓<br>
+                Correct page component loads<br>
+                ↓<br>
+                No page refresh
+            </div>
+        </div>
+
+        <div class="warning">
+            <h4>⚠️ Common Linux Beginner Issues</h4>
+            <ul>
+                <li>Permission denied → use <code>sudo</code> only for installs</li>
+                <li>Wrong folder (<code>pwd</code> to check)</li>
+                <li>Node version too old</li>
+                <li>Router file name mismatch (<code>index.js</code>)</li>
+            </ul>
+        </div>
+    </div>
+</body>
+</html>
